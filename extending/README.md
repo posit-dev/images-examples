@@ -13,6 +13,8 @@ Product images are available on [Docker Hub](https://hub.docker.com/u/posit):
 - [`posit/workbench`](https://hub.docker.com/r/posit/workbench): [Posit Workbench](https://github.com/posit-dev/images-workbench)
 - [`posit/workbench-session`](https://hub.docker.com/r/posit/workbench-session): [Posit Workbench session runtime](https://github.com/posit-dev/images-workbench)
 
+To upgrade, change the version in your `FROM` line and rebuild. See [Rebuild and OS policy](https://github.com/posit-dev/images#rebuild-and-os-policy).
+
 ## Built with Bakery
 
 These use [Bakery](../bakery/) to template and manage image definitions, typically across several Posit products or several versions at once. The rendered Containerfiles are committed alongside the templates, so a build does not require Bakery: `docker build` against the rendered file works the same way the static examples do.

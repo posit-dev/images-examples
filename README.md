@@ -19,6 +19,10 @@ Looking for something else?
 | Run a pre-built Posit product image | [Connect](https://github.com/posit-dev/images-connect/blob/main/connect/README.md), [Package Manager](https://github.com/posit-dev/images-package-manager/blob/main/package-manager/README.md), [Workbench](https://github.com/posit-dev/images-workbench/blob/main/workbench/README.md) |
 | Deploy on Kubernetes with Helm | Product repos or [Posit Helm charts](https://docs.posit.co/helm/) |
 
+## Upgrading
+
+To upgrade, change the version in your `FROM` line and rebuild. Your customizations carry over. Posit rebuilds only recent releases every week. See [Rebuild and OS policy](https://github.com/posit-dev/images#rebuild-and-os-policy).
+
 ## Related repositories
 
 These examples use Posit product images ([Connect](https://github.com/posit-dev/images-connect), [Package Manager](https://github.com/posit-dev/images-package-manager), [Workbench](https://github.com/posit-dev/images-workbench)) and shared build tooling from [images-shared](https://github.com/posit-dev/images-shared). For an overview of the full ecosystem, see [Posit Container Images](https://github.com/posit-dev/images).
