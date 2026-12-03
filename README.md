@@ -6,7 +6,7 @@ This repository contains examples for working with [Posit Container Images](http
 
 Are you customizing one image or managing many?
 
-- [Extending](./extending/): Start from a pre-built Posit image and add what you need in a standard Dockerfile. Use this approach to add R and Python packages, system libraries, or custom configuration to a single product image. No special tooling required.
+- [Extending](./extending/): Start from a pre-built Posit image and add what you need in a standard Dockerfile. Pick a product: [Connect](./extending/connect/), [Workbench](./extending/workbench/), or the [full index](./extending/README.md). Use this approach to add R and Python packages, system libraries, or custom configuration to a single product image. No special tooling required.
 
 - [Bakery](./bakery/): The Posit [templating system](https://github.com/posit-dev/images-shared/tree/main/posit-bakery) for managing matrices of container images across multiple R versions, Python versions, OS variants, and product versions. Use Bakery to maintain a fleet of custom images and rebuild them consistently. Posit uses the same tool to build the official product images.
 
