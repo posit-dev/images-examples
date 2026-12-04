@@ -2,6 +2,8 @@
 
 Each Workbench image serves a different role. The right image to customize depends on what you want to change and your deployment architecture.
 
+To upgrade, change the version in your `FROM` line and rebuild. See [Rebuild and OS policy](https://github.com/posit-dev/images#rebuild-and-os-policy).
+
 For local Docker, all sessions run inside the `workbench` container, so session-level customization applies to the `workbench` image. When running Workbench with Kubernetes, reference the table below to identify the target image for customization.
 
 ## Which image do I customize?

@@ -2,6 +2,8 @@
 
 Each Connect image serves a different role. The right image to customize depends on what you want to change and your deployment architecture.
 
+To upgrade, change the version in your `FROM` line and rebuild. See [Rebuild and OS policy](https://github.com/posit-dev/images#rebuild-and-os-policy).
+
 For local Docker, all content runs inside the `connect` container, so content-level customization applies to the `connect` image. When running Connect with off-host execution (OHE), reference the table below to identify the target image for customization. See [Architecture Overview](https://docs.posit.co/connect/admin/appendix/off-host/arch-overview/) for a description of local execution and off-host execution (OHE).
 
 ## Which image do I customize?
