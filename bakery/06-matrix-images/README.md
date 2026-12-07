@@ -130,6 +130,7 @@ matrix:
 Matrix templates use build argument macros instead of direct version references to reuse a single definition:
 
 ```jinja2
+{%- import "apt.j2" as apt -%}
 {%- import "python.j2" as python -%}
 {%- import "r.j2" as r -%}
 {%- import "quarto.j2" as quarto -%}
@@ -137,6 +138,9 @@ Matrix templates use build argument macros instead of direct version references 
 FROM docker.io/library/ubuntu:24.04
 
 ### ARG declarations ###
+
+# Install apt packages first; the uv installer needs curl and ca-certificates
+{{ apt.run_setup() }}
 
 # Install uv, then Python using build arg - note the build_arg() calls
 {{ python.run_install_uv() }}

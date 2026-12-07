@@ -24,9 +24,11 @@ ENV LC_ALL=en_US.UTF-8
 
 ### Set up the Posit Open apt repo and install tools needed for Quarto ###
 # The Open repo hosts the `quarto` deb package (see next RUN). `xz-utils` is
-# required to unpack the TinyTeX tarball in the TinyTeX install step.
+# required to unpack the TinyTeX tarball, and `perl` (full, not perl-base) is
+# required by `tlmgr` in the TinyTeX install step.
 RUN bash -c "$(curl -1fsSL 'https://dl.posit.co/public/open/setup.deb.sh')" && \
     apt-get install -yqq --no-install-recommends \
+        perl \
         xz-utils && \
     apt-get clean -yqq && \
     rm -rf /var/lib/apt/lists/*
