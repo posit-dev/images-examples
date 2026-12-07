@@ -9,6 +9,8 @@ file:
   /opt/python/{{ py_version }}/bin/python:
     exists: true
 {%- endfor %}
+  /usr/local/bin/uv:
+    exists: true
   /opt/rstudio-connect/bin/connect:
     exists: true
 
@@ -33,3 +35,6 @@ command:
     exec: {{ python.get_version_directory(py_version) }}/bin/python -c "import pandas; print(pandas.__version__)"
     exit-status: 0
 {%- endfor %}
+  "Verify uv is on PATH":
+    exec: uv --version
+    exit-status: 0

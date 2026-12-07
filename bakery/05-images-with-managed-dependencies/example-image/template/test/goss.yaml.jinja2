@@ -12,6 +12,8 @@ file:
   /opt/python/{{ py_version }}/bin/python:
       exists: true
   {% endfor %}
+  /usr/local/bin/uv:
+      exists: true
 
 command:
   {% for r_version in Dependencies.R -%}
@@ -28,3 +30,6 @@ command:
     stdout:
       - "{{ python_version }}"
   {% endfor %}
+  "Verify uv is on PATH":
+    exec: uv --version
+    exit-status: 0

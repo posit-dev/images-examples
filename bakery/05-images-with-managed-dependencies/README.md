@@ -108,8 +108,8 @@ Bakery provides macros that handle dependency installation with best practices:
 
 | Macro | Description |
 |:------|:------------|
-| `python.build_stage(versions)` | Creates a multi-stage build using uv to install Python |
-| `python.copy_from_build_stage()` | Copies installed Python from the builder stage |
+| `python.run_install_uv()` | Installs uv and uvx into `/usr/local/bin` |
+| `python.run_install_python(versions)` | Installs Python versions into `/opt/python` using uv |
 | `python.get_version_directory(version)` | Returns the path to a Python version |
 
 **[R (r.j2)](https://posit-dev.github.io/images-shared/templating.html#r-installation-and-package-management)**:
@@ -131,12 +131,10 @@ The Containerfile template uses these macros:
 {%- import "python.j2" as python -%}
 {%- import "r.j2" as r -%}
 
-# Build Python using uv in a separate stage
-{{ python.build_stage(Dependencies.python) }}
-
 FROM docker.io/library/ubuntu:24.04
 ...
-{{ python.copy_from_build_stage() }}
+{{ python.run_install_uv() }}
+{{ python.run_install_python(Dependencies.python) }}
 {{ r.run_install(Dependencies.R) }}
 ```
 
@@ -175,7 +173,7 @@ bakery run dgoss
 
 ## Building directly with Docker
 
-You can build directly using Docker. Note the multi-stage build for Python installation.
+You can build directly using Docker.
 
 ```bash
 docker buildx build \
