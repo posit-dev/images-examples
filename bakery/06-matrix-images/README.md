@@ -134,12 +134,14 @@ Matrix templates use build argument macros instead of direct version references 
 {%- import "r.j2" as r -%}
 {%- import "quarto.j2" as quarto -%}
 
-# Build Python using uv - note the build_arg() calls
-{{ python.build_stage(python.build_arg(), prerun=python.declare_build_arg()) }}
-
 FROM docker.io/library/ubuntu:24.04
 
 ### ARG declarations ###
+
+# Install uv, then Python using build arg - note the build_arg() calls
+{{ python.run_install_uv() }}
+{{ python.declare_build_arg() }}
+{{ python.run_install_python(python.build_arg()) }}
 
 # Install R using build arg
 {{ r.declare_build_arg() }}
@@ -154,6 +156,8 @@ The key macros for matrix builds:
 - `python.build_arg()`: Returns `$PYTHON_VERSION` for use in Containerfile commands
 - `python.declare_build_arg()`: Generates `ARG PYTHON_VERSION`
 - Same pattern for `r.*` and `quarto.*`
+
+Declare `ARG PYTHON_VERSION` in the final stage before `python.run_install_python(python.build_arg())` so the build arg is in scope. `python.run_install_uv()` leaves `uv` and `uvx` in `/usr/local/bin` in the final image.
 
 ### Generated directory structure
 

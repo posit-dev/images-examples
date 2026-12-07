@@ -1,15 +1,3 @@
-# Build Python using uv in a separate stage
-FROM ghcr.io/astral-sh/uv:debian-slim AS python-builder
-
-ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
-ENV UV_PYTHON_INSTALL_DIR=/opt/python
-ENV UV_PYTHON_PREFERENCE=only-managed
-
-ARG PYTHON_VERSION
-RUN uv python install $PYTHON_VERSION
-RUN mv /opt/python/cpython-$PYTHON_VERSION-linux-*/ /opt/python/$PYTHON_VERSION
-
-
 FROM docker.io/library/ubuntu:24.04
 LABEL org.opencontainers.image.base.name="docker.io/library/ubuntu:24.04"
 
@@ -43,8 +31,19 @@ RUN bash -c "$(curl -1fsSL 'https://dl.posit.co/public/open/setup.deb.sh')" && \
     apt-get clean -yqq && \
     rm -rf /var/lib/apt/lists/*
 
-# Install Python from previous stage
-COPY --from=python-builder /opt/python /opt/python
+### Install uv ###
+# Installs uv and uvx into /usr/local/bin. Unpinned on purpose: a new uv release
+# changes the installer that ADD fetches, which busts the cache for this layer
+# and everything after it.
+ADD https://astral.sh/uv/install.sh /tmp/uv-install.sh
+RUN UV_UNMANAGED_INSTALL=/usr/local/bin sh /tmp/uv-install.sh && \
+    rm -f /tmp/uv-install.sh
+
+### Install Python using build arg ###
+ARG PYTHON_VERSION
+RUN uv python install --no-bin --no-cache --install-dir /opt/python --python-downloads-json-url https://raw.githubusercontent.com/astral-sh/uv/refs/heads/main/crates/uv-python-managed/download-metadata.json $PYTHON_VERSION && \
+    mv -T /opt/python/cpython-$PYTHON_VERSION-linux-*/ /opt/python/$PYTHON_VERSION && \
+    find /opt/python -maxdepth 1 -name 'cpython-*' -xtype l -delete
 
 # Install R
 ARG R_VERSION
@@ -68,4 +67,4 @@ RUN apt-get update -yqq && \
 # Installing TinyTeX via Quarto yields a fuller set of LaTeX packages than
 # the standalone TinyTeX installer.
 RUN --mount=type=secret,id=github_token,required=false \
-    GH_TOKEN="$([ -s /run/secrets/github_token ] && cat /run/secrets/github_token)" HOME="/opt" CI=true /opt/quarto/bin/quarto install tinytex --no-prompt --update-path
+    GH_TOKEN="$([ -s /run/secrets/github_token ] && cat /run/secrets/github_token)" HOME="/opt" CI=true /opt/quarto/bin/quarto install tinytex --no-prompt --update-path && "/opt"/.TinyTeX/bin/*/tlmgr conf texmf TEXMFVAR '~/.texlive/texmf-var'
