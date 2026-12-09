@@ -7,9 +7,6 @@ Bakery handles bootstrapping the files into template rendering.
 {%- import "quarto.j2" as quarto -%}
 {%- import "r.j2" as r -%}
 
-# Build Python using uv in a separate stage
-{{ python.build_stage(python.build_arg(), prerun=python.declare_build_arg()) }}
-
 FROM docker.io/library/ubuntu:24.04
 LABEL org.opencontainers.image.base.name="docker.io/library/ubuntu:24.04"
 
@@ -20,14 +17,23 @@ ARG DEBIAN_FRONTEND=noninteractive
 
 ### Set up the Posit Open apt repo and install tools needed for Quarto ###
 # The Open repo hosts the `quarto` deb package (see next RUN). `xz-utils` is
-# required to unpack the TinyTeX tarball in the TinyTeX install step.
+# required to unpack the TinyTeX tarball, and `perl` (full, not perl-base) is
+# required by `tlmgr` in the TinyTeX install step.
 RUN bash -c "$(curl -1fsSL 'https://dl.posit.co/public/open/setup.deb.sh')" && \
     apt-get install -yqq --no-install-recommends \
+        perl \
         xz-utils && \
     {{ apt.clean_command() | indent(4) }}
 
-# Install Python from previous stage
-{{ python.copy_from_build_stage() }}
+### Install uv ###
+# Installs uv and uvx into /usr/local/bin. Unpinned on purpose: a new uv release
+# changes the installer that ADD fetches, which busts the cache for this layer
+# and everything after it.
+{{ python.run_install_uv() }}
+
+### Install Python using build arg ###
+{{ python.declare_build_arg() }}
+{{ python.run_install_python(python.build_arg()) }}
 
 # Install R
 {{ r.declare_build_arg() }}
