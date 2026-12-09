@@ -154,3 +154,7 @@ RUN apt-get update -yqq && \
 - [Posit Open apt/dnf repository setup](https://cloudsmith.io/~posit/repos/open/setup/) - R and Quarto package repository
 - [Goss](https://github.com/goss-org/goss) - Container testing framework used by Bakery
 - [GitHub Discussions](https://github.com/posit-dev/images/discussions) - Feedback and questions
+
+## Release lifecycle and OS policy
+
+Follow the invariants in the [bakery skill](https://github.com/posit-dev/images-shared/blob/main/plugins/bakery/skills/bakery/SKILL.md#12-release-lifecycle-and-os-policy-public-docs) and never state an end date for Ubuntu 22.04.
