@@ -5,27 +5,11 @@
 # Package Manager). Replace the FROM line in the final stage with the image
 # you are extending — for example, posit/connect for a Connect server image,
 # or posit/connect-content for Connect off-host execution.
-# Python is installed via uv in a separate builder stage and copied into the
-# final image.
+# uv is installed into the final image and used to install Python.
 
 ### Specify the Posit product image to extend ###
 # ARG must be declared before the first FROM to be available in FROM instructions.
 ARG PRODUCT_VERSION="2026.05.0"
-
-
-### Install Python using uv in a separate builder stage ###
-FROM ghcr.io/astral-sh/uv:bookworm-slim AS python-builder
-
-ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
-ENV UV_PYTHON_INSTALL_DIR=/opt/python
-ENV UV_PYTHON_PREFERENCE=only-managed
-
-RUN uv python install 3.13.7 3.12.11 && \
-    # uv installs to arch-specific paths (e.g. cpython-3.13.7-linux-x86_64-gnu/).
-    # Rename to version-only paths to match the convention used in Posit product
-    # images and to keep references arch-agnostic.
-    mv /opt/python/cpython-3.13.7-linux-*/ /opt/python/3.13.7 && \
-    mv /opt/python/cpython-3.12.11-linux-*/ /opt/python/3.12.11
 
 
 ### Extend the Posit Workbench Minimal image ###
@@ -33,8 +17,19 @@ RUN uv python install 3.13.7 3.12.11 && \
 FROM ghcr.io/posit-dev/workbench:${PRODUCT_VERSION}-min
 
 
-### Copy Python installations from builder stage ###
-COPY --from=python-builder /opt/python /opt/python
+### Install uv and Python ###
+# uv goes to /usr/local/bin; Python goes to /opt/python/<version>. Requires curl,
+# ca-certificates, tar and gzip, which the Minimal images ship.
+ADD https://astral.sh/uv/install.sh /tmp/uv-install.sh
+RUN UV_UNMANAGED_INSTALL=/usr/local/bin sh /tmp/uv-install.sh && \
+    rm -f /tmp/uv-install.sh
+
+# uv installs to arch-specific paths (e.g. cpython-3.13.7-linux-x86_64-gnu/).
+# Rename to version-only paths to match the convention used in Posit product images.
+RUN uv python install --no-bin --no-cache --install-dir /opt/python 3.13.7 && \
+    mv -T /opt/python/cpython-3.13.7-linux-*/ /opt/python/3.13.7
+RUN uv python install --no-bin --no-cache --install-dir /opt/python 3.12.11 && \
+    mv -T /opt/python/cpython-3.12.11-linux-*/ /opt/python/3.12.11
 
 
 ### Install Python packages ###

@@ -6,10 +6,6 @@ Bakery handles bootstrapping the files into template rendering.
 {%- import "python.j2" as python -%}
 {%- import "r.j2" as r -%}
 
-# Build Python using uv in a separate stage so the final image only contains the
-# managed CPython installs, not the uv toolchain.
-{{ python.build_stage(Dependencies.python) }}
-
 FROM docker.io/posit/workbench:{{ Image.Version | tagSafe }}-ubuntu-24.04-min
 LABEL org.opencontainers.image.base.name="docker.io/posit/workbench:{{ Image.Version | tagSafe }}-ubuntu-24.04-min"
 
@@ -23,8 +19,12 @@ ARG DEBIAN_FRONTEND=noninteractive
 COPY {{ Path.Version }}/deps/ubuntu-24.04_packages.txt /tmp/ubuntu-24.04_packages.txt
 {{ apt.run_install(files=["/tmp/ubuntu-24.04_packages.txt"]) }}
 
-### Install Python from the build stage ###
-{{ python.copy_from_build_stage() }}
+### Install uv and Python ###
+# Installs uv and uvx into /usr/local/bin, then uses uv to install each Python
+# version into /opt/python/<version>. The Minimal base image already ships
+# curl, ca-certificates, tar, and gzip, which the uv installer needs.
+{{ python.run_install_uv() }}
+{{ python.run_install_python(Dependencies.python) }}
 
 ### Install R ###
 {{ r.run_install(Dependencies.R) }}
@@ -42,4 +42,4 @@ COPY {{ Path.Version }}/deps/r-packages.txt /tmp/r-packages.txt
 
 ### Install team Python packages ###
 COPY {{ Path.Version }}/deps/python-packages.txt /tmp/python-packages.txt
-{{ python.run_install_packages(Dependencies.python, requirements_file="/tmp/python-packages.txt") }}
+{{ python.run_uv_install_packages(Dependencies.python, requirements_file="/tmp/python-packages.txt") }}

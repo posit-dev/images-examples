@@ -245,13 +245,13 @@ The rendered Containerfiles install R packages from `https://p3m.dev/cran/__linu
 
 The `r.run_install_packages` macro in Bakery takes the repo URL through its `_os` argument indirectly (it computes the URL from the OS codename). To pin to a snapshot, either bypass the macro and write the `install.packages` RUN command directly with the snapshot URL, or pass a custom `_os` dict whose `Codename` includes the date suffix.
 
-The Python install path has the same issue: pip resolves from PyPI's current state at build time. Pin via a constraints file or a private mirror.
+The Python install path has the same issue: uv resolves from PyPI's current state at build time. Pin via a constraints file or a private mirror.
 
 ### `r.run_install_packages` with more than one R version
 
 The example resolves to a single R version because the `dependencyConstraints` block uses bare `latest: true`. If a team adds `count: 2` to install two R minor versions, the `r.run_install_packages` macro in Bakery will emit one `RUN install.packages ... && rm -f /tmp/r-packages.txt` per version. The second `RUN` has nothing to read because the first deleted the file.
 
-Workarounds: write the per-version install loop directly in the template (skip the macro), or open an issue against bakery to expose the `clean` parameter on `run_install_packages`. Python has the same caveat with `count: 2`, but `python.run_install_packages` does expose `clean`, so passing `clean=False` plus a manual `RUN rm` works there.
+Workarounds: write the per-version install loop directly in the template (skip the macro), or open an issue against bakery to expose the `clean` parameter on `run_install_packages`. Python has the same caveat with `count: 2`, but `python.run_uv_install_packages` does expose `clean`, so passing `clean=False` plus a manual `RUN rm` works there.
 
 ### Tag your images with the team's own version, not just the Posit product version
 

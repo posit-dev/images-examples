@@ -6,9 +6,6 @@ Bakery handles bootstrapping the files into template rendering.
 {%- import "python.j2" as python -%}
 {%- import "r.j2" as r -%}
 
-# Build Python using uv in a separate stage
-{{ python.build_stage(Dependencies.python) }}
-
 FROM docker.io/library/ubuntu:24.04
 LABEL org.opencontainers.image.base.name="docker.io/library/ubuntu:24.04"
 
@@ -18,8 +15,11 @@ ARG DEBIAN_FRONTEND=noninteractive
 ### Setup environment ###
 {{ apt.run_setup(pro_repo=False, open_repo=True) }}
 
-### Install Python from previous stage ###
-{{ python.copy_from_build_stage() }}
+### Install uv and Python ###
+# Installs uv and uvx into /usr/local/bin, then uses uv to install each Python
+# version into /opt/python/<version>.
+{{ python.run_install_uv() }}
+{{ python.run_install_python(Dependencies.python) }}
 
 ### Install R ###
 {{ r.run_install(Dependencies.R) }}
