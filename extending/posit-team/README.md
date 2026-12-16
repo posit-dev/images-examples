@@ -2,6 +2,8 @@
 
 This example shows how a team can manage a small fleet of Posit product images on top of the official [Minimal](https://github.com/posit-dev/images/blob/main/docs/products/standard-vs-minimal.md) (`-min`) bases. You can version, customize, and rebuild three images (Posit Workbench, Posit Connect, and Posit Package Manager) as a single project. This keeps your development environment, deployment runtime, and package server in lockstep.
 
+To upgrade, change the version in your `FROM` line and rebuild. See [Rebuild and OS policy](https://github.com/posit-dev/images#rebuild-and-os-policy).
+
 The sibling [`extending/`](..) examples each show one customization of a single Posit image in a standalone Containerfile. This example covers the same kind of customization at fleet scale (multiple Posit products in one project), using [Posit Bakery](https://posit-dev.github.io/images-shared/) to manage rendering, versioning, and tagging across the fleet. The Bakery [tutorial examples](../../bakery/) cover its features in isolation. This one applies them to a realistic team setup.
 
 Run all command examples with `extending/posit-team/` as the working directory.
